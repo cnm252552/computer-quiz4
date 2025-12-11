@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電腦安裝流程排序遊戲</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 {
+    margin-bottom: 20px;
+  }
+  #steps-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .step {
+    background-color: #fff;
+    padding: 15px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    width: 200px;
+    cursor: grab;
+  }
+  .dropzone {
+    min-height: 50px;
+    width: 220px;
+    margin: 0 auto 10px;
+    border: 2px dashed #aaa;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eaeaea;
+  }
+  #check-btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #result {
+    margin-top: 20px;
+    font-weight: bold;
+  }
+  .success {
+    color: green;
+  }
+  .error {
+    color: red;
+  }
+</style>
+</head>
+<body>
+
+<h1>電腦安裝流程排序遊戲</h1>
+<p>將步驟拖動到正確順序，完成後按「檢查答案」</p>
+
+<div id="dropzones">
+  <div class="dropzone" data-index="0">步驟 1</div>
+  <div class="dropzone" data-index="1">步驟 2</div>
+  <div class="dropzone" data-index="2">步驟 3</div>
+</div>
+
+<div id="steps-container">
+  <div class="step" draggable="true" data-id="0">
+    製作開機碟<br>
+    注意事項：隨身碟會被格式化，先備份重要資料。
+  </div>
+  <div class="step" draggable="true" data-id="1">
+    從 USB 開機<br>
+    注意事項：進入 BIOS 設定 USB 為第一啟動順序。
+  </div>
+  <div class="step" draggable="true" data-id="2">
+    安裝系統<br>
+    注意事項：安裝 SSD 為最佳選擇，避免開機慢。
+  </div>
+</div>
+
+<button id="check-btn">檢查答案</button>
+
+<div id="result"></div>
+
+<script>
+const steps = document.querySelectorAll('.step');
+const dropzones = document.querySelectorAll('.dropzone');
+let dragged = null;
+
+steps.forEach(step => {
+  step.addEventListener('dragstart', (e) => {
+    dragged = step;
+    setTimeout(() => {
+      step.style.display = 'none';
+    }, 0);
+  });
+
+  step.addEventListener('dragend', (e) => {
+    setTimeout(() => {
+      dragged.style.display = 'block';
+      dragged = null;
+    }, 0);
+  });
+});
+
+dropzones.forEach(zone => {
+  zone.addEventListener('dragover', (e) => e.preventDefault());
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (zone.children.length === 0) {
+      zone.appendChild(dragged);
+    }
+  });
+});
+
+document.getElementById('check-btn').addEventListener('click', () => {
+  let correct = true;
+  dropzones.forEach((zone, index) => {
+    const step = zone.children[0];
+    if (!step || parseInt(step.getAttribute('data-id')) !== index) {
+      correct = false;
+    }
+  });
+  const result = document.getElementById('result');
+  if (correct) {
+    result.textContent = '恭喜！排序正確 ✅';
+    result.className = 'success';
+  } else {
+    result.textContent = '排序錯誤 ❌，請重新嘗試';
+    result.className = 'error';
+  }
+});
+</script>
+
+</body>
+</html>
